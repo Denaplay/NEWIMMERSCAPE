@@ -145,7 +145,7 @@ test('booking prices come from the selected my-ERP slot', async () => {
   assert.equal(slot.price, 8490);
   assert.equal(slot.id, 45122900);
   assert.equal(
-    sandbox.window.QuestBookingApi.getConfig('Приключение в Хогвартсе').timetable,
+    sandbox.window.QuestBookingApi.getConfig('Рождество в Хогвартсе').timetable,
     '/api/my-erp/timetable/5469.json'
   );
   assert.equal(

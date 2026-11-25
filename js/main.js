@@ -102,7 +102,7 @@ const quests = [
     image: 'imeges/nevesta/1.webp'
   },
   {
-    name: 'Приключение в Хогвартсе',
+    name: 'Рождество в Хогвартсе',
     tags: ['для детей', 'квест-анимация'],
     genre: 'детский',
     age: '6+',
@@ -221,7 +221,7 @@ const questDetailPages = {
   'Запретная дверь': '/zapretnaya-dver',
   'Изнанка: в разуме Векны': '/iznanka',
   'Невеста': '/nevesta',
-  'Приключение в Хогвартсе': '/rozhdestvo-v-hogvartse',
+  'Рождество в Хогвартсе': '/rozhdestvo-v-hogvartse',
   'Лабубу: волшебный мир': '/labubu',
   'Монастырь': '/monastyr',
   'Гринч': '/grinch',
