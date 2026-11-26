@@ -54,6 +54,7 @@ npm start
 ```bash
 PORT=8080 npm start
 ```
+
 ## Авторизация Supabase
 
 Вход и регистрация работают через Supabase Auth по email и паролю. Публичные
