@@ -257,6 +257,18 @@ function getQuestCardDescription(description, maxLength = 90) {
   return `${shortened.slice(0, lastSpace > maxLength * 0.6 ? lastSpace : maxLength).trim()}…`;
 }
 
+const questCardImageObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const element = entry.target;
+        const image = element.dataset.bgImage;
+        if (image) element.style.backgroundImage = `url('${image}')`;
+        questCardImageObserver.unobserve(element);
+      });
+    }, { rootMargin: '250px 0px' })
+  : null;
+
 function createQuestCard(q) {
   const card = document.createElement('div');
   const discountPercent = q.oldPrice > q.price ? Math.round((1 - q.price / q.oldPrice) * 100) : 0;
@@ -266,7 +278,7 @@ function createQuestCard(q) {
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', `Забронировать квест «${q.name}»`);
   card.innerHTML = `
-<div class="card-image" style="background-image: url('${q.image || ''}'); background-size: cover; background-position: center;">
+<div class="card-image"${q.image ? ` data-bg-image="${escapeAttr(q.image)}"` : ''} style="background-size: cover; background-position: center;">
   <div class="image-tags" style="position:absolute; top:8px; left:8px; z-index:2;">
     ${q.tags.map(t => `<span class="tag ${t === 'новинка' ? 'highlight' : ''}">${t}</span>`).join('')}
   </div>
@@ -293,6 +305,11 @@ function createQuestCard(q) {
       <button class="btn-book-sm" data-quest-name="${escapeAttr(q.name)}" data-quest-desc="${escapeAttr(q.desc)}" data-quest-price="${q.price}">Забронировать</button>
     </div>
   `;
+  const cardImage = card.querySelector('.card-image[data-bg-image]');
+  if (cardImage) {
+    if (questCardImageObserver) questCardImageObserver.observe(cardImage);
+    else cardImage.style.backgroundImage = `url('${q.image}')`;
+  }
   const btn = card.querySelector('.btn-book-sm');
   btn.addEventListener('click', function(e) {
     e.preventDefault();
