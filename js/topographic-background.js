@@ -36,10 +36,13 @@
       this.context = this.canvas?.getContext('2d');
       this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       this.animationFrameId = 0;
+      this.lastRenderTime = 0;
+      this.renderInterval = 1000 / 30;
       this.temporalSpeed = ANIMATION_SPEED;
       this.resize = this.resize.bind(this);
       this.render = this.render.bind(this);
       this.handleMotionPreference = this.handleMotionPreference.bind(this);
+      this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
       this.destroy = this.destroy.bind(this);
 
       if (!this.context) return;
@@ -69,6 +72,7 @@
         window.addEventListener('resize', this.resize);
       }
       window.addEventListener('pagehide', this.destroy, { once: true });
+      document.addEventListener('visibilitychange', this.handleVisibilityChange);
       this.handleMotionPreference();
     }
 
@@ -98,12 +102,31 @@
     handleMotionPreference() {
       // Reduced motion keeps the living background, but lowers its speed substantially.
       this.temporalSpeed = this.reducedMotion.matches ? REDUCED_MOTION_SPEED : ANIMATION_SPEED;
-      if (!this.animationFrameId) {
+      if (!document.hidden && !this.animationFrameId) {
         this.animationFrameId = requestAnimationFrame(this.render);
       }
     }
 
+    handleVisibilityChange() {
+      if (document.hidden) {
+        cancelAnimationFrame(this.animationFrameId);
+        this.animationFrameId = 0;
+        return;
+      }
+      this.lastRenderTime = 0;
+      this.handleMotionPreference();
+    }
+
     render(now) {
+      if (document.hidden) {
+        this.animationFrameId = 0;
+        return;
+      }
+      if (now - this.lastRenderTime < this.renderInterval) {
+        this.animationFrameId = requestAnimationFrame(this.render);
+        return;
+      }
+      this.lastRenderTime = now;
       const time = this.getTime(now);
       this.paint(time);
       // Reset before scheduling so preference changes can never leave a stale frame id.
@@ -117,6 +140,7 @@
       this.resizeObserver?.disconnect();
       window.removeEventListener('resize', this.resize);
       this.reducedMotion.removeEventListener?.('change', this.handleMotionPreference);
+      document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     }
 
     updateHills(phase) {

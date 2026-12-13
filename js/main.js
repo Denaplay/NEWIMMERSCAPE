@@ -555,8 +555,17 @@ function updateGlowLine() {
   }
 }
 
-window.addEventListener('scroll', updateGlowLine);
-window.addEventListener('load', updateGlowLine);
+let glowLineFrame = 0;
+function scheduleGlowLineUpdate() {
+  if (glowLineFrame) return;
+  glowLineFrame = window.requestAnimationFrame(() => {
+    glowLineFrame = 0;
+    updateGlowLine();
+  });
+}
+
+window.addEventListener('scroll', scheduleGlowLineUpdate, { passive: true });
+window.addEventListener('load', scheduleGlowLineUpdate, { once: true });
 
 // ===== КОНСТРУКТОР НА ГЛАВНОЙ =====
 document.addEventListener('DOMContentLoaded', function() {
